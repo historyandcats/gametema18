@@ -80,7 +80,8 @@ h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.02;text-
 .st .n{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;font-family:var(--hand);font-size:20px;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle}
 .res{text-align:center;padding:10px 0}
 .res img{width:160px}
-.tier{font-family:var(--hand);font-size:clamp(56px,9vw,96px);color:var(--or);line-height:1}
+.fate{font-size:15px;color:var(--mut);margin-top:4px}
+.tier{font-family:var(--hand);font-size:clamp(36px,5.5vw,60px);color:var(--or);line-height:1.05;max-width:16em;margin:2px auto 0}
 .res p{margin:8px auto;max-width:36em}
 .sum{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}
 .miss{max-width:760px;margin:0 auto 18px;text-align:left;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 16px;font-size:15px}
@@ -155,7 +156,11 @@ const ROUNDS=[
    ['послание Тихомирова Александру III',1,0,'Требование созвать Учредительное собрание, иначе — продолжение террора.'],
   ]}
 ];
-const TIERS=[[2,'масик','Ни одного лишнего раскола — общественную мысль ты знаешь.'],[5,'труадам','Крепко! Пара карточек улетела не туда.'],[9,'воздухан','Основа есть, но лагеря ещё путаются.'],[1e9,'рэдфлаг','Перечитай запоминашку 18 и сыграй ещё раз.']];
+const TIERS=[
+ [2,'Звезда «Вестника Европы»','Твою статью о правах личности перепечатали в «Русских ведомостях», губернское земство избрало тебя гласным, а в столичных салонах спорят только о тебе. Ты — голос просвещённой России.'],
+ [5,'Гласный уездного земства','Ты открываешь школы, воюешь с губернатором за новые дороги и пишешь ходатайства в Петербург. Не всё выходит, зато крестьяне тебя уважают, а земский врач зовёт на чай.'],
+ [9,'Под надзором полиции','Ты слишком громко спорил в студенческом кружке — и о тебе узнали жандармы. Теперь письма читают до тебя, а уехать из города без разрешения нельзя.'],
+ [1e9,'Ссылка в Вятскую губернию','Ты перепутал лагеря и попался с «Набатом» в кармане. Жандармы были вежливы, но неумолимы: впереди кибитка, снег и долгие годы раздумий о том, кто же всё-таки был либералом.']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -170,7 +175,7 @@ function intro(){
  S={phase:'intro',r:0,placed:[],errs:0,missed:[],t0:0,el:0,order:[]};sel=null;
  $('#bt').textContent='Общественная мысль при Александре II';$('#bs').textContent='два раунда · примерно 5 минут';
  bb.innerHTML=`<div class="intro"><img src="assets/cats/glasses.webp" alt=""><div><h2 style="font-size:clamp(30px,4vw,44px);color:var(--navy)">Раскидай всех по лагерям</h2><p>Карточки — люди и идеи эпохи. Перетащи каждую в свою колонку или нажми на карточку, а потом на колонку. Ошибка видна сразу: колонка дёрнется, а карточка вернётся в лоток.</p></div></div>
- <div class="steps"><div class="st"><h3><span class="n">1</span>Три лагеря</h3><p>Консерваторы, либералы и радикалы: ${ROUNDS[0].cards.length} карточек.</p></div><div class="st"><h3><span class="n">2</span>Раскол 1879 г.</h3><p>«Чёрный передел» против «Народной воли»: ${ROUNDS[1].cards.length} карточек.</p></div><div class="st"><h3><span class="n">★</span>Итог</h3><p>Чем меньше ошибок — тем выше уровень: масик, труадам, воздухан или рэдфлаг.</p></div></div>
+ <div class="steps"><div class="st"><h3><span class="n">1</span>Три лагеря</h3><p>Консерваторы, либералы и радикалы: ${ROUNDS[0].cards.length} карточек.</p></div><div class="st"><h3><span class="n">2</span>Раскол 1879 г.</h3><p>«Чёрный передел» против «Народной воли»: ${ROUNDS[1].cards.length} карточек.</p></div><div class="st"><h3><span class="n">★</span>Итог</h3><p>Чем меньше ошибок, тем счастливее судьба: от звезды «Вестника Европы» до ссылки в Вятскую губернию.</p></div></div>
  <div style="text-align:center"><button class="btn b-or" id="go">Начать</button></div>`;
  $('#go').onclick=()=>{S.phase='play';S.t0=Date.now();startRound(0)};hud();
 }
@@ -204,7 +209,7 @@ function drop(j,k){
 function finish(){
  S.phase='done';tick();const t=TIERS.find(x=>S.errs<=x[0]);
  $('#bt').textContent='Итог';$('#bs').textContent='раскол пройден';
- bb.innerHTML=`<div class="res"><img src="assets/cats/${S.errs<=2?'sparkle':S.errs<=5?'heart':'lying'}.webp" alt=""><div class="tier">${t[1]}</div><p>${t[2]}</p>
+ bb.innerHTML=`<div class="res"><img src="assets/cats/${S.errs<=2?'sparkle':S.errs<=5?'heart':'lying'}.webp" alt=""><div class="fate">твоя судьба</div><div class="tier">${t[1]}</div><p>${t[2]}</p>
  <div class="sum"><div class="pill"><b>${fmt(S.el)}</b><small>время</small></div><div class="pill e"><b>${S.errs}</b><small>ошибок</small></div><div class="pill"><b>${ROUNDS[0].cards.length+ROUNDS[1].cards.length}</b><small>карточек</small></div></div>
  ${S.missed.length?`<div class="miss"><h3>Повтори</h3><ul>${S.missed.map(n=>{const c=ROUNDS.flatMap(r=>r.cards.map(x=>[x,r])).find(x=>x[0][0]===n);return `<li><b>${esc(n)}</b> — ${esc(c[1].cols[c[0][1]].n)}. ${esc(c[0][3])}</li>`}).join('')}</ul></div>`:''}
  <button class="btn b-or" id="again">Ещё раз</button></div>`;
