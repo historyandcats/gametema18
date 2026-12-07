@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Раскол — общественная мысль</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  игра бренда «История и котики»: тепло, дерзко, по делу
+   IDEA   доска тир-листа, где вместо уровней — лагеря общественной мысли; карточки «раскалываются» по колонкам
+   PICTURE сама доска: лоток с карточками сверху и цветные колонки-лагеря под ним
+   COLOUR бумага в линейку, синий бренда #1f3c8f, оранжевый #f0861f, фиолетовый #7a4fc4 как акцент «Народной воли»
+   TYPE   Lazydog для голоса бренда, Nunito для текста
+   LAYOUT шапка со счётом и таймером, лоток, колонки в ряд; на телефоне колонки столбиком */
+@font-face{font-family:Lazydog;src:url(assets/fonts/Lazydog.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light;--paper:#fbfaf6;--line:#e7eaf2;--navy:#1f3c8f;--or:#f0861f;--pu:#7a4fc4;--sky:#4f72cf;--ink:#1d2350;--mut:#5b6070;--ok:#2f8f5b;--bad:#d14b2f;--hand:Lazydog,Nunito,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:700 17px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip;background:var(--paper) repeating-linear-gradient(var(--paper) 0 33px,var(--line) 33px 34px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.02;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:clamp(40px,6vw,66px);color:var(--navy)}
+.top h1 span{display:inline-block;background:var(--or);color:#fff;font-size:.5em;padding:4px 14px 8px;border-radius:12px;transform:rotate(-2deg);vertical-align:middle;margin-left:8px}
+.lk{height:50px;width:auto;display:block}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:flex;align-items:baseline;gap:6px;background:#fff;border:3px solid var(--navy);border-radius:999px;padding:6px 16px;box-shadow:0 4px 0 rgba(31,60,143,.15);white-space:nowrap}
+.pill b{font-family:var(--hand);font-weight:400;font-size:24px;color:var(--navy)}
+.pill small{font-size:14px;color:var(--mut)}
+.pill.e b{color:var(--bad)}
+.board{background:#fff;border:4px solid var(--navy);border-radius:28px;overflow:clip;box-shadow:0 10px 0 #dfe3ec}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy);color:#fff;padding:12px 22px}
+.bh h2{font-size:clamp(24px,3.2vw,32px)}
+.bh p{margin:0;font-size:15px;color:#cfd8f3}
+.bb{padding:18px 20px 22px}
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:72px;padding:14px;border:3px dashed #cfd6e6;border-radius:20px;background:var(--paper);align-items:flex-start}
+.tray .empty{color:var(--mut);font-size:15px;align-self:center}
+.card{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--navy);background:#fff;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:800;line-height:1.25;text-align:left;touch-action:manipulation;box-shadow:0 4px 0 rgba(29,35,80,.12);transition:transform .12s}
+.card:hover{transform:translateY(-2px) rotate(-.6deg)}
+.card.sel{background:var(--navy);color:#fff;transform:rotate(-2deg) scale(1.03)}
+.card.who::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--or);flex:none}
+.card.sel.who::before{background:#fff}
+.card.drag{opacity:.4}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;margin-top:16px}
+.col{display:flex;flex-direction:column;border:3px solid var(--c);border-radius:20px;background:#fff;min-height:250px;overflow:hidden;text-align:left;padding:0}
+.col>header{background:var(--c);color:#fff;padding:10px 14px}
+.col>header h3{font-size:clamp(22px,2.6vw,28px)}
+.col>header small{display:block;font-size:13px;opacity:.92}
+.col .in{display:flex;flex-direction:column;gap:8px;padding:12px;flex:1}
+.cnt{display:none}
+.col .in .card{border-color:var(--ok);background:#e9f6ee;cursor:default;box-shadow:none}
+.col .in .card::before{background:var(--ok)}
+.col.hot{box-shadow:0 0 0 5px var(--or) inset}
+.col.armed{cursor:pointer}
+.col.armed>header::after{content:"сюда";float:right;font-family:var(--hand);font-size:18px;background:#fff;color:var(--c);padding:0 10px;border-radius:999px;margin-top:2px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.col.nope{animation:shake .35s;box-shadow:0 0 0 5px var(--bad) inset}
+.toast{min-height:58px;margin-top:14px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--paper);border:3px solid var(--line);font-size:16px}
+.toast img{width:46px;height:auto;flex:none}
+.toast.ok{border-color:var(--ok);background:#eef8f2}
+.toast.bad{border-color:var(--bad);background:#fdf0ec}
+.toast b{color:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;border:0;font-family:var(--hand);font-size:24px;box-shadow:0 5px 0 rgba(29,35,80,.2);transition:transform .12s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn:active{transform:translateY(3px)}
+.b-or{background:var(--or);color:#fff}.b-nv{background:var(--navy);color:#fff}.b-wh{background:#fff;color:var(--ink);border:3px solid var(--navy)}
+.intro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.intro img{width:170px}
+.intro p{margin:6px 0 0;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:18px 0}
+.st{background:var(--paper);border:3px solid var(--navy);border-radius:18px;padding:14px 16px}
+.st h3{font-size:24px;color:var(--navy)}
+.st p{margin:4px 0 0;font-size:15px}
+.st .n{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;font-family:var(--hand);font-size:20px;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle}
+.res{text-align:center;padding:10px 0}
+.res img{width:160px}
+.tier{font-family:var(--hand);font-size:clamp(56px,9vw,96px);color:var(--or);line-height:1}
+.res p{margin:8px auto;max-width:36em}
+.sum{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}
+.miss{max-width:760px;margin:0 auto 18px;text-align:left;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 16px;font-size:15px}
+.miss h3{font-size:22px;color:var(--bad);margin-bottom:6px}
+.miss li{margin:3px 0}
+@media(max-width:720px){.hud .lk{display:none}.pill{padding:4px 12px}.pill b{font-size:20px}.dock{position:sticky;bottom:0;z-index:5;background:#fff;margin:0 -20px -22px;padding:8px 12px max(12px,env(safe-area-inset-bottom,0px));border-top:3px solid var(--line)}.cols{gap:6px;margin-top:0}.col{min-height:0;border-radius:14px}.col .in{display:none}.col>header{padding:8px 6px;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center}.col>header h3{font-size:clamp(13px,3.6vw,17px)}.col>header small{display:none}.cnt{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;opacity:.9;margin-top:2px}.cnt::after{content:" на месте"}.col.armed>header::after{display:none}.col.armed{box-shadow:0 0 0 3px var(--or)}.toast{margin-top:8px;min-height:0;font-size:14px;padding:8px 10px}.toast img{width:34px}.intro{grid-template-columns:minmax(0,1fr)}.intro img{width:110px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Раскол<span>тема 18</span></h1>
+    <div class="hud" aria-live="polite">
+      <div class="pill"><b id="tm">0:00</b><small>время</small></div>
+      <div class="pill"><b id="pr">0/0</b><small>разложено</small></div>
+      <div class="pill e"><b id="er">0</b><small>ошибок</small></div>
+      <img class="lk" src="assets/lockup.png" alt="История и котики">
+    </div>
+  </div>
+  <section class="board">
+    <div class="bh"><h2 id="bt">Общественная мысль при Александре II</h2><p id="bs">два раунда · примерно 5 минут</p></div>
+    <div class="bb" id="bb"></div>
+  </section>
+</div>
+
+<script>
+{
+const ROUNDS=[
+ {title:'Раунд 1. Кто в каком лагере?',sub:'консерваторы, либералы, радикалы',cols:[
+   {n:'Консерваторы',s:'сильное самодержавие, без резких перемен',c:'#1f3c8f'},
+   {n:'Либералы',s:'реформы, права личности, представительство',c:'#4f72cf'},
+   {n:'Радикалы',s:'революция и социализм',c:'#f0861f'}],
+  cards:[
+   ['М. Катков',0,1,'Редактор «Московских ведомостей», один из признанных теоретиков консерватизма.'],
+   ['К. Победоносцев',0,1,'Автор работы «Великая ложь нашего времени»: видел в парламентаризме угрозу распада России.'],
+   ['Н. Данилевский',0,1,'Автор теории культурно-исторических типов (труд «Россия и Европа»).'],
+   ['К. Леонтьев',0,1,'Последователь Данилевского: главная созидательная сила России — сильная государственная власть.'],
+   ['газета «Московские ведомости»',0,0,'Её редактор М. Катков видел в государстве основу прогресса России.'],
+   ['демократия — синоним разрушения и беспорядка',0,0,'Так считал К. Победоносцев.'],
+   ['К. Кавелин',1,1,'Либеральный публицист, печатался в «Вестнике Европы» и «Русских ведомостях».'],
+   ['Б. Чичерин',1,1,'Либеральный публицист, одна из главных фигур «либералов-интеллектуалов».'],
+   ['журнал «Вестник Европы»',1,0,'Здесь печатались либералы Кавелин и Чичерин.'],
+   ['высшая ценность — личность человека',1,0,'Ключевая идея либералов.'],
+   ['конституционный строй и народное представительство',1,0,'Политическая модель западного образца, которую предлагали либералы.'],
+   ['допустить земства к законодательной деятельности',1,0,'Предложение либералов.'],
+   ['Н. Чернышевский',2,1,'Редактор «Современника», один из теоретиков «русского (общинного) социализма».'],
+   ['М. Бакунин',2,1,'Теоретик бунтарского направления и русского анархизма, «Государственность и анархия» (1873).'],
+   ['П. Лавров',2,1,'Идеолог пропагандистского направления: интеллигенция должна «идти в народ».'],
+   ['П. Ткачёв',2,1,'Идеолог заговорщического направления, журнал «Набат» (1875).'],
+   ['крестьянская община — опора социализма',2,0,'Идея «русского социализма» Чернышевского и Герцена.'],
+   ['«хождение в народ»',2,0,'Массовое движение народников в 1874–1875 гг.'],
+  ]},
+ {title:'Раунд 2. «Чёрный передел» или «Народная воля»?',sub:'раскол «Земли и воли» в 1879 г.',cols:[
+   {n:'«Чёрный передел»',s:'ставка на пропаганду',c:'#1f3c8f'},
+   {n:'«Народная воля»',s:'ставка на террор',c:'#7a4fc4'}],
+  cards:[
+   ['Г. Плеханов',0,1,'Возглавил «Чёрный передел» и написал его программу.'],
+   ['В. Засулич',0,1,'После раскола осталась на умеренных позициях, затем — в группе «Освобождение труда».'],
+   ['приоритет пропагандистской работы',0,0,'«Чернопередельцы» продолжали настаивать на пропаганде.'],
+   ['передел помещичьих земель в интересах крестьян',0,0,'Программа «Чёрного передела», автор — Г. Плеханов.'],
+   ['лидеры с 1880 г. в эмиграции',0,0,'Плеханов уехал в эмиграцию в 1880 г. и разочаровался в народничестве.'],
+   ['в 1883 г. — группа «Освобождение труда»',0,0,'Плеханов, Аксельрод, Засулич основали её в Женеве.'],
+   ['А. Желябов',1,1,'Член Исполнительного комитета «Народной воли».'],
+   ['С. Перовская',1,1,'1 марта 1881 г. взмахом платка подала сигнал бомбометателям.'],
+   ['С. Халтурин',1,1,'Член «Народной воли», организатор взрыва в Зимнем дворце.'],
+   ['Н. Кибальчич',1,1,'Член «Народной воли».'],
+   ['политический террор',1,0,'Главный инструмент «Народной воли» — средство побудить общество к революции.'],
+   ['смертный приговор Александру II (1879)',1,0,'«Народная воля» в 1879 г. приговорила императора к смерти.'],
+   ['1 марта 1881 г.',1,0,'Убийство Александра II на Екатерининском канале.'],
+   ['послание Тихомирова Александру III',1,0,'Требование созвать Учредительное собрание, иначе — продолжение террора.'],
+  ]}
+];
+const TIERS=[[2,'масик','Ни одного лишнего раскола — общественную мысль ты знаешь.'],[5,'труадам','Крепко! Пара карточек улетела не туда.'],[9,'воздухан','Основа есть, но лагеря ещё путаются.'],[1e9,'рэдфлаг','Перечитай запоминашку 18 и сыграй ещё раз.']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={phase:'intro',r:0,placed:[],errs:0,missed:[],t0:0,el:0,order:[]};
+let sel=null,timer=null;
+const bb=$('#bb');
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const tick=()=>{if(S.phase==='play'){S.el=Math.floor((Date.now()-S.t0)/1000)}$('#tm').textContent=fmt(S.el)};
+const hud=()=>{const R=ROUNDS[S.r];$('#pr').textContent=(S.phase==='play'?S.placed.length:0)+'/'+(R?R.cards.length:0);$('#er').textContent=S.errs;tick()};
+
+function intro(){
+ S={phase:'intro',r:0,placed:[],errs:0,missed:[],t0:0,el:0,order:[]};sel=null;
+ $('#bt').textContent='Общественная мысль при Александре II';$('#bs').textContent='два раунда · примерно 5 минут';
+ bb.innerHTML=`<div class="intro"><img src="assets/cats/glasses.webp" alt=""><div><h2 style="font-size:clamp(30px,4vw,44px);color:var(--navy)">Раскидай всех по лагерям</h2><p>Карточки — люди и идеи эпохи. Перетащи каждую в свою колонку или нажми на карточку, а потом на колонку. Ошибка видна сразу: колонка дёрнется, а карточка вернётся в лоток.</p></div></div>
+ <div class="steps"><div class="st"><h3><span class="n">1</span>Три лагеря</h3><p>Консерваторы, либералы и радикалы: ${ROUNDS[0].cards.length} карточек.</p></div><div class="st"><h3><span class="n">2</span>Раскол 1879 г.</h3><p>«Чёрный передел» против «Народной воли»: ${ROUNDS[1].cards.length} карточек.</p></div><div class="st"><h3><span class="n">★</span>Итог</h3><p>Чем меньше ошибок — тем выше уровень: масик, труадам, воздухан или рэдфлаг.</p></div></div>
+ <div style="text-align:center"><button class="btn b-or" id="go">Начать</button></div>`;
+ $('#go').onclick=()=>{S.phase='play';S.t0=Date.now();startRound(0)};hud();
+}
+function startRound(i){S.r=i;S.placed=[];S.order=shuf(ROUNDS[i].cards.map((c,j)=>j));sel=null;const R=ROUNDS[i];$('#bt').textContent=R.title;$('#bs').textContent=R.sub;draw('<span>Перетащи карточку в колонку — или нажми на карточку, потом на колонку.</span>','');}
+function draw(msg,cls){
+ const R=ROUNDS[S.r];const left=S.order.filter(j=>!S.placed.includes(j));
+ const card=(j,inCol)=>{const c=R.cards[j];return inCol?`<div class="card${c[2]?' who':''}">${esc(c[0])}</div>`:`<button class="card${c[2]?' who':''}${sel===j?' sel':''}" draggable="true" data-j="${j}">${esc(c[0])}</button>`};
+ bb.innerHTML=`<div class="tray" data-tray="1">${left.map(j=>card(j,false)).join('')||'<span class="empty">Все карточки на местах!</span>'}</div>
+ <div class="dock"><div class="cols" style="--n:${R.cols.length}">${R.cols.map((c,k)=>`<div class="col${sel!=null?' armed':''}" data-k="${k}" style="--c:${c.c}" role="button" tabindex="0" aria-label="${esc(c.n)}"><header><h3>${esc(c.n)}<span class="cnt">${S.placed.filter(j=>R.cards[j][1]===k).length}</span></h3><small>${esc(c.s)}</small></header><div class="in">${S.placed.filter(j=>R.cards[j][1]===k).map(j=>card(j,true)).join('')}</div></div>`).join('')}</div>
+ <div class="toast ${cls||''}" aria-live="polite"><img src="assets/cats/${cls==='ok'?'sparkle':cls==='bad'?'lying':'point'}.webp" alt=""><div>${msg}</div></div></div>`;
+ bb.querySelectorAll('button.card').forEach(b=>{const j=+b.dataset.j;
+  b.onclick=()=>{sel=sel===j?null:j;draw(sel!=null?'Теперь нажми на колонку.':'<span>Выбери карточку.</span>','')};
+  b.ondragstart=e=>{e.dataTransfer.setData('text/plain',j);b.classList.add('drag')};b.ondragend=()=>b.classList.remove('drag')});
+ bb.querySelectorAll('.col').forEach(z=>{const k=+z.dataset.k;
+  z.onclick=()=>{if(sel!=null)drop(sel,k)};z.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&sel!=null){e.preventDefault();drop(sel,k)}};
+  z.ondragover=e=>{e.preventDefault();z.classList.add('hot')};z.ondragleave=()=>z.classList.remove('hot');
+  z.ondrop=e=>{e.preventDefault();z.classList.remove('hot');drop(+e.dataTransfer.getData('text/plain'),k)}});
+ hud();
+}
+function drop(j,k){
+ const R=ROUNDS[S.r],c=R.cards[j];sel=null;
+ if(c[1]===k){S.placed.push(j);
+  if(S.placed.length===R.cards.length){draw(`<b>${esc(c[0])}</b> — ${esc(c[3])}`,'ok');
+   const t=bb.querySelector('.toast');t.insertAdjacentHTML('beforeend',`<button class="btn b-or" style="margin-left:auto" id="nx">${S.r<ROUNDS.length-1?'Раунд 2':'Итог'}</button>`);
+   $('#nx').onclick=()=>S.r<ROUNDS.length-1?startRound(S.r+1):finish();return}
+  draw(`<b>${esc(c[0])}</b> — ${esc(c[3])}`,'ok')}
+ else{S.errs++;if(!S.missed.includes(c[0]))S.missed.push(c[0]);
+  draw(`Не туда! <b>${esc(c[0])}</b> — не ${esc(R.cols[k].n.toLowerCase())}. Карточка вернулась в лоток, попробуй ещё.`,'bad');
+  const z=bb.querySelector(`.col[data-k="${k}"]`);z.classList.add('nope');setTimeout(()=>z.classList.remove('nope'),400)}
+}
+function finish(){
+ S.phase='done';tick();const t=TIERS.find(x=>S.errs<=x[0]);
+ $('#bt').textContent='Итог';$('#bs').textContent='раскол пройден';
+ bb.innerHTML=`<div class="res"><img src="assets/cats/${S.errs<=2?'sparkle':S.errs<=5?'heart':'lying'}.webp" alt=""><div class="tier">${t[1]}</div><p>${t[2]}</p>
+ <div class="sum"><div class="pill"><b>${fmt(S.el)}</b><small>время</small></div><div class="pill e"><b>${S.errs}</b><small>ошибок</small></div><div class="pill"><b>${ROUNDS[0].cards.length+ROUNDS[1].cards.length}</b><small>карточек</small></div></div>
+ ${S.missed.length?`<div class="miss"><h3>Повтори</h3><ul>${S.missed.map(n=>{const c=ROUNDS.flatMap(r=>r.cards.map(x=>[x,r])).find(x=>x[0][0]===n);return `<li><b>${esc(n)}</b> — ${esc(c[1].cols[c[0][1]].n)}. ${esc(c[0][3])}</li>`}).join('')}</ul></div>`:''}
+ <button class="btn b-or" id="again">Ещё раз</button></div>`;
+ $('#again').onclick=intro;hud();$('#pr').textContent=(ROUNDS[0].cards.length+ROUNDS[1].cards.length)+'/'+(ROUNDS[0].cards.length+ROUNDS[1].cards.length);
+}
+timer=setInterval(()=>{if(S.phase==='play')tick()},1000);
+intro();
+}
+</script>
+</body>
+</html>
